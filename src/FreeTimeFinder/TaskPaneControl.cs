@@ -10,33 +10,37 @@ namespace FreeTimeFinder
 {
     public class TaskPaneControl : UserControl
     {
+        private static readonly float DpiScale = Dpi();
+        private static float Dpi() { using (var g = Graphics.FromHwnd(IntPtr.Zero)) return g.DpiX / 96f; }
+        private static int S(int px) { return (int)Math.Round(px * DpiScale); }
+
         private readonly Outlook.Application _app;
         private readonly OutlookAvailabilityProvider _provider;
 
         private readonly TextBox _add = new TextBox { Dock = DockStyle.Fill };
-        private readonly Button _addButton = new Button { Text = "Add", Width = 52, Height = 26 };
-        private readonly Button _bookButton = new Button { Text = "Address book…", AutoSize = true, Height = 26 };
-        private readonly Button _removeButton = new Button { Text = "Remove", Width = 70, Height = 26 };
-        private readonly ListBox _people = new ListBox { Height = 90, IntegralHeight = false, SelectionMode = SelectionMode.MultiExtended, HorizontalScrollbar = true };
-        private readonly Label _peopleNote = new Label { AutoSize = true, MaximumSize = new Size(350, 0), ForeColor = SystemColors.GrayText };
+        private readonly Button _addButton = new Button { Text = "Add", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(52), S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
+        private readonly Button _bookButton = new Button { Text = "Address book…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(0, S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
+        private readonly Button _removeButton = new Button { Text = "Remove", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(70), S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
+        private readonly ListBox _people = new ListBox { Height = S(90), IntegralHeight = false, SelectionMode = SelectionMode.MultiExtended, HorizontalScrollbar = true };
+        private readonly Label _peopleNote = new Label { AutoSize = true, MaximumSize = new Size(S(350), 0), ForeColor = SystemColors.GrayText };
         private readonly DateTimePicker _from = new DateTimePicker { Format = DateTimePickerFormat.Short };
         private readonly DateTimePicker _to = new DateTimePicker { Format = DateTimePickerFormat.Short };
-        private readonly NumericUpDown _length = new NumericUpDown { Minimum = 15, Maximum = 480, Increment = 15, Value = 60, Width = 70 };
-        private readonly NumericUpDown _max = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 8, Width = 70 };
+        private readonly NumericUpDown _length = new NumericUpDown { Minimum = 15, Maximum = 480, Increment = 15, Value = 60, Width = S(70) };
+        private readonly NumericUpDown _max = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 8, Width = S(70) };
         private readonly DateTimePicker _workStart = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "h:mm tt", ShowUpDown = true };
         private readonly DateTimePicker _workEnd = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "h:mm tt", ShowUpDown = true };
         private readonly CheckBox _tentative = new CheckBox { Text = "Treat tentative as free", AutoSize = true };
         private readonly CheckBox _weekdays = new CheckBox { Text = "Weekdays only", AutoSize = true, Checked = true };
-        private readonly Button _find = new Button { Text = "Find times", Height = 30, Dock = DockStyle.Fill };
+        private readonly Button _find = new Button { Text = "Find times", MinimumSize = new Size(0, S(32)), AutoSize = true, Dock = DockStyle.Fill };
         private readonly Label _summary = new Label { AutoSize = true, Font = new Font(SystemFonts.MessageBoxFont, FontStyle.Bold) };
         private readonly RadioButton _byDay = new RadioButton { Text = "By day", Checked = true, AutoSize = true };
         private readonly RadioButton _perLine = new RadioButton { Text = "One per line", AutoSize = true };
-        private readonly TextBox _results = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Height = 150, BackColor = SystemColors.Window };
-        private readonly Label _warnings = new Label { AutoSize = true, ForeColor = Color.FromArgb(133, 79, 11), MaximumSize = new Size(350, 0) };
-        private readonly Button _copy = new Button { Text = "Copy", Height = 28, Dock = DockStyle.Fill, Enabled = false };
-        private readonly Button _clear = new Button { Text = "Clear", Height = 28, Dock = DockStyle.Fill };
+        private readonly TextBox _results = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Height = S(150), BackColor = SystemColors.Window };
+        private readonly Label _warnings = new Label { AutoSize = true, ForeColor = Color.FromArgb(133, 79, 11), MaximumSize = new Size(S(350), 0) };
+        private readonly Button _copy = new Button { Text = "Copy", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill, Enabled = false };
+        private readonly Button _clear = new Button { Text = "Clear", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill };
         private readonly Label _version = new Label { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 8, 0, 0) };
-        private readonly Button _email = new Button { Text = "New email with times", Height = 28, Dock = DockStyle.Fill, Enabled = false };
+        private readonly Button _email = new Button { Text = "New email with times", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill, Enabled = false };
 
         private List<TimeSlot> _slots = new List<TimeSlot>();
         private List<TimeSlot> _windows = new List<TimeSlot>();
@@ -140,9 +144,12 @@ namespace FreeTimeFinder
 
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             _version.Text = "Free Time Finder, version " + v.Major + "." + v.Minor + "." + v.Build;
-            root.Controls.Add(_version);
+            _version.Dock = DockStyle.Bottom;
+            _version.Margin = Padding.Empty;
+            _version.Padding = new Padding(S(10), S(4), S(10), S(6));
 
             Controls.Add(root);
+            Controls.Add(_version);
             ApplyTheme();
         }
 
@@ -449,7 +456,7 @@ namespace FreeTimeFinder
         {
             p.Controls.Add(new Label
             {
-                Text = text, AutoSize = true, MaximumSize = new Size(350, 0),
+                Text = text, AutoSize = true, MaximumSize = new Size(S(350), 0),
                 ForeColor = muted ? SystemColors.GrayText : SystemColors.ControlText,
                 Margin = new Padding(0, muted ? 2 : 8, 0, 2)
             });
@@ -458,7 +465,7 @@ namespace FreeTimeFinder
         private static Control Pair(string l1, Control c1, string l2, Control c2)
         {
             var row = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
-            c1.Width = 105; c2.Width = 105;
+            c1.Width = S(120); c2.Width = S(120);
             row.Controls.Add(new Label { Text = l1, AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
             row.Controls.Add(c1);
             row.Controls.Add(new Label { Text = l2, AutoSize = true, Margin = new Padding(4, 6, 4, 0) });
@@ -475,7 +482,7 @@ namespace FreeTimeFinder
 
         private Button PresetButton(string text, int minutes)
         {
-            var b = new Button { Text = text, Width = 38, Height = 24 };
+            var b = new Button { Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(38), S(26)) };
             b.Click += (s, e) => _length.Value = minutes;
             return b;
         }

@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
-- Task pane now follows the Outlook look: Segoe UI, white (or dark, per the Office theme) background instead of the darker system gray, flat Office-style buttons with a blue primary button. ([#22](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/22))
+- Task pane now follows the Outlook look: Segoe UI, white (or dark, per the Office theme) background instead of the darker system gray, flat Office-style buttons with a blue primary button. Controls scale with display DPI, and the version label is pinned to the bottom of the pane. ([#22](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/22))
 
 ## [1.1.0] - 2026-12-09
 
