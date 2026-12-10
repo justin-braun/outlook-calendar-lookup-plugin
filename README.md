@@ -13,10 +13,8 @@ People whose names can't be resolved, or whose free/busy can't be read, are list
 ## Install (no admin rights)
 Run `FreeTimeFinder-Setup-<version>.exe` from the release page. It installs for the current user only (to `%LOCALAPPDATA%\FreeTimeFinder`, registered under `HKCU`), so there is no UAC prompt. Because the installer is not code-signed, Windows SmartScreen shows "Unknown publisher": click **More info**, then **Run anyway**. Remove it from Apps and features.
 
-A zip with `Install.cmd` (a PowerShell installer) is also built as `FreeTimeFinder.zip` for machines that block the setup exe: extract it and double-click `Install.cmd`.
-
 ### About the certificate
-The add-in is signed with a self-signed certificate (not issued by a public authority). `Install.ps1` adds that certificate to your **current-user** Trusted Publishers store so Outlook will load the add-in. Only install it if you trust this project, and review `installer\Install.ps1` first. Security tools may flag an unsigned/self-signed installer. Removing the add-in via Apps and features or `Uninstall.ps1` does not remove the certificate; delete it from `certmgr.msc` if you want.
+The add-in is signed with a self-signed certificate (not issued by a public authority). The installer adds that certificate to your **current-user** Trusted Publishers store so Outlook will load the add-in. Only install it if you trust this project, and review `installer\FreeTimeFinder.iss` first. Security tools may flag an unsigned/self-signed installer. Uninstalling the add-in also removes the certificate.
 
 ## Build
 ```powershell
@@ -29,7 +27,7 @@ The build needs Visual Studio with the Office/SharePoint workload and [Inno Setu
 - `src/FreeTime.Core` – slot finding, ranking, formatting (no Outlook dependency; reusable for a New Outlook/OWA version).
 - `src/FreeTimeFinder` – the VSTO add-in (ribbon, task pane, Outlook free/busy provider).
 - `tests/FreeTime.Core.Tests` – unit tests.
-- `installer` – per-user installers (Inno Setup script plus the PowerShell zip installer).
+- `installer` – per-user installers (Inno Setup script).
 
 ## Not covered yet
 New Outlook and Outlook on the web don't run VSTO add-ins. That needs a separate Office.js add-in reusing the Core logic.
