@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.1.0] - 2026-12-09
 
-> Entries for 1.0.0 and 1.1.0 were reconstructed from HANDOFF.md, not from commit history. Dates are approximate.
+> Entries for 1.0.0 and 1.1.0 were reconstructed from the author's working notes, not from commit history. Dates are approximate.
 
 ### Added
 - "Whole free windows" selection for the by-day list (`SlotRanker.PickWindows`): the max-slots cap now counts whole windows, spread round-robin across days. One-per-line output still uses `SlotRanker.Pick`.

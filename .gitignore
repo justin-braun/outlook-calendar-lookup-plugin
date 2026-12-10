@@ -12,3 +12,4 @@ installer/dist/
 *.user
 *.suo
 Thumbs.db
+HANDOFF.md
