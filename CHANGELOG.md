@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- GitHub Actions CI: runs the `FreeTime.Core` tests on every push and pull request. ([#17](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/17))
+- GitHub Actions CI: runs the `FreeTime.Core` tests on every push and pull request. ([#18](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/18))
 
 ## [1.4.0] - 2026-12-10
 ### Changed
