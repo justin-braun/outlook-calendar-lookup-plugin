@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+### Changed
+- Task pane layout rebuilt on one grid: every textbox, button and picker shares one height, settings rows line up, the bottom buttons keep a fixed height, and "You're included automatically" sits right under the name box.
+- "Treat tentative as free" is now on by default.
+
 ## [1.3.1] - 2026-12-10
 
 ### Fixed
@@ -61,7 +66,8 @@ First working build; it predates the repository, so there is no `v1.0.0` tag.
 - 23 xUnit tests for `FreeTime.Core`.
 - Per-user installer (no admin rights): `Install.ps1`, `Uninstall.ps1`, `Build-Installer.ps1`.
 
-[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.0...v1.2.1

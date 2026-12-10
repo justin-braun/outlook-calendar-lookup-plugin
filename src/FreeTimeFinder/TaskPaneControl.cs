@@ -17,30 +17,30 @@ namespace FreeTimeFinder
         private readonly Outlook.Application _app;
         private readonly OutlookAvailabilityProvider _provider;
 
-        private readonly TextBox _add = new TextBox { Dock = DockStyle.Fill };
-        private readonly Button _addButton = new Button { Text = "Add", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(52), S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
-        private readonly Button _bookButton = new Button { Text = "Address book…", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(0, S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
-        private readonly Button _removeButton = new Button { Text = "Remove", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(70), S(26)), Padding = new Padding(S(6), 0, S(6), 0) };
+        private readonly TextBox _add = new TextBox { AutoSize = false };
+        private readonly Button _addButton = new Button { Text = "Add" };
+        private readonly Button _bookButton = new Button { Text = "Address book…" };
+        private readonly Button _removeButton = new Button { Text = "Remove" };
         private readonly ListBox _people = new ListBox { Height = S(90), IntegralHeight = false, SelectionMode = SelectionMode.MultiExtended, HorizontalScrollbar = true };
         private readonly Label _peopleNote = new Label { AutoSize = true, MaximumSize = new Size(S(350), 0), ForeColor = SystemColors.GrayText };
         private readonly DateTimePicker _from = new DateTimePicker { Format = DateTimePickerFormat.Short };
         private readonly DateTimePicker _to = new DateTimePicker { Format = DateTimePickerFormat.Short };
-        private readonly NumericUpDown _length = new NumericUpDown { Minimum = 15, Maximum = 480, Increment = 15, Value = 60, Width = S(70) };
-        private readonly NumericUpDown _max = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 8, Width = S(70) };
+        private readonly NumericUpDown _length = new NumericUpDown { Minimum = 15, Maximum = 480, Increment = 15, Value = 60 };
+        private readonly NumericUpDown _max = new NumericUpDown { Minimum = 1, Maximum = 50, Value = 8 };
         private readonly DateTimePicker _workStart = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "h:mm tt", ShowUpDown = true };
         private readonly DateTimePicker _workEnd = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "h:mm tt", ShowUpDown = true };
-        private readonly CheckBox _tentative = new CheckBox { Text = "Treat tentative as free", AutoSize = true };
+        private readonly CheckBox _tentative = new CheckBox { Text = "Treat tentative as free", AutoSize = true, Checked = true };
         private readonly CheckBox _weekdays = new CheckBox { Text = "Weekdays only", AutoSize = true, Checked = true };
-        private readonly Button _find = new Button { Text = "Find times", MinimumSize = new Size(0, S(32)), AutoSize = true, Dock = DockStyle.Fill };
+        private readonly Button _find = new Button { Text = "Find times" };
         private readonly Label _summary = new Label { AutoSize = true, Font = new Font(SystemFonts.MessageBoxFont, FontStyle.Bold) };
         private readonly RadioButton _byDay = new RadioButton { Text = "By day", Checked = true, AutoSize = true };
         private readonly RadioButton _perLine = new RadioButton { Text = "One per line", AutoSize = true };
         private readonly TextBox _results = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Height = S(150), BackColor = SystemColors.Window };
         private readonly Label _warnings = new Label { AutoSize = true, ForeColor = Color.FromArgb(133, 79, 11), MaximumSize = new Size(S(350), 0) };
-        private readonly Button _copy = new Button { Text = "Copy", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill, Enabled = false };
-        private readonly Button _clear = new Button { Text = "Clear", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill };
+        private readonly Button _copy = new Button { Text = "Copy", Enabled = false };
+        private readonly Button _clear = new Button { Text = "Clear" };
         private readonly Label _version = new Label { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 8, 0, 0) };
-        private readonly Button _email = new Button { Text = "New email with times", MinimumSize = new Size(0, S(30)), AutoSize = true, Dock = DockStyle.Fill, Enabled = false };
+        private readonly Button _email = new Button { Text = "New email with times", Enabled = false };
 
         private List<TimeSlot> _slots = new List<TimeSlot>();
         private List<TimeSlot> _windows = new List<TimeSlot>();
@@ -61,6 +61,15 @@ namespace FreeTimeFinder
             _workStart.Value = today.AddHours(9);
             _workEnd.Value = today.AddHours(17);
 
+            // One control height for every textbox, button and picker so rows line up.
+            Font = new Font("Segoe UI", 9f);
+            int H;
+            using (var t1 = new TextBox { Font = Font })
+            using (var t2 = new NumericUpDown { Font = Font })
+            using (var t3 = new DateTimePicker { Font = Font })
+                H = Math.Max(t1.PreferredHeight, Math.Max(t2.PreferredSize.Height, t3.PreferredSize.Height));
+            _rowHeight = H;
+
             var root = new TableLayoutPanel
             {
                 Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1,
@@ -69,19 +78,27 @@ namespace FreeTimeFinder
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             AddLabel(root, "People (type a name or email and press Enter)");
-            var addRow = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Fill, AutoSize = true };
+            var addRow = Grid(2, root);
             addRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            addRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            addRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(70)));
+            _add.Height = H; _add.Anchor = AnchorStyles.Left | AnchorStyles.Right; _add.Margin = new Padding(0, 0, S(6), 0);
+            Fit(_addButton, H, 0);
             addRow.Controls.Add(_add, 0, 0);
             addRow.Controls.Add(_addButton, 1, 0);
-            root.Controls.Add(addRow);
-            var bookRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
-            bookRow.Controls.Add(_bookButton);
-            bookRow.Controls.Add(_removeButton);
-            root.Controls.Add(bookRow);
+            _peopleNote.Margin = new Padding(0, S(3), 0, 0);
+            root.Controls.Add(_peopleNote);
+
+            var bookRow = Grid(2, root);
+            bookRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(120)));
+            bookRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, S(90)));
+            bookRow.Dock = DockStyle.None; bookRow.Anchor = AnchorStyles.Left;
+            bookRow.Margin = new Padding(0, S(6), 0, S(8));
+            Fit(_bookButton, H, S(6)); Fit(_removeButton, H, 0);
+            bookRow.Controls.Add(_bookButton, 0, 0);
+            bookRow.Controls.Add(_removeButton, 1, 0);
+
             _people.Dock = DockStyle.Fill;
             root.Controls.Add(_people);
-            root.Controls.Add(_peopleNote);
             _peopleNote.Text = "You're included automatically.";
             _add.KeyDown += (s2, e2) =>
             {
@@ -92,34 +109,46 @@ namespace FreeTimeFinder
             _removeButton.Click += (s2, e2) => RemoveSelected();
             _people.KeyDown += (s2, e2) => { if (e2.KeyCode == Keys.Delete) RemoveSelected(); };
 
-            root.Controls.Add(Pair("From", _from, "To", _to));
-            var shortcuts = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
+            // Settings grid: label | control | label | control, so every row lines up.
+            var grid = Grid(4, root);
+            grid.Margin = new Padding(0, S(10), 0, 0);
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+            GridRow(grid, 0, "From", _from, "To", _to);
+            var shortcuts = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 0, S(4)) };
             shortcuts.Controls.Add(Link("Next 7 days", () => SetRange(DateTime.Today, DateTime.Today.AddDays(7))));
             shortcuts.Controls.Add(Link("Next week", NextWeek));
-            root.Controls.Add(shortcuts);
+            grid.Controls.Add(shortcuts, 1, 1);
+            grid.SetColumnSpan(shortcuts, 3);
 
-            var lengthRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
-            lengthRow.Controls.Add(new Label { Text = "Meeting length", AutoSize = true, Margin = new Padding(0, 6, 8, 0) });
-            lengthRow.Controls.Add(PresetButton("30", 30));
-            lengthRow.Controls.Add(PresetButton("60", 60));
-            lengthRow.Controls.Add(_length);
-            lengthRow.Controls.Add(new Label { Text = "minutes", AutoSize = true, Margin = new Padding(4, 6, 0, 0) });
-            root.Controls.Add(lengthRow);
+            var presets = Grid(2, null);
+            presets.Dock = DockStyle.Fill; presets.Margin = Padding.Empty;
+            presets.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            presets.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            var p30 = PresetButton("30", 30); var p60 = PresetButton("60", 60);
+            Fit(p30, H, S(6)); Fit(p60, H, 0);
+            presets.Controls.Add(p30, 0, 0); presets.Controls.Add(p60, 1, 0);
+            GridRow(grid, 2, "Meeting length", _length, "min", presets);
+            GridRow(grid, 3, "Working hours", _workStart, "to", _workEnd);
+            GridRow(grid, 4, "Max slots", _max, null, null);
 
-            root.Controls.Add(Pair("Working hours from", _workStart, "to", _workEnd));
-            var maxRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
-            maxRow.Controls.Add(new Label { Text = "Max slots", AutoSize = true, Margin = new Padding(0, 6, 8, 0) });
-            maxRow.Controls.Add(_max);
-            root.Controls.Add(maxRow);
-            root.Controls.Add(_tentative);
-            root.Controls.Add(_weekdays);
+            var checks = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0, S(6), 0, 0) };
+            _tentative.Margin = new Padding(0, 0, 0, S(4)); _weekdays.Margin = Padding.Empty;
+            checks.Controls.Add(_tentative);
+            checks.Controls.Add(_weekdays);
+            root.Controls.Add(checks);
 
-            _find.Margin = new Padding(0, 10, 0, 6);
+            _find.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            _find.AutoSize = false; _find.Height = H + S(8);
+            _find.Margin = new Padding(0, S(12), 0, S(8));
             _find.Click += (s, e) => Find();
             root.Controls.Add(_find);
 
             root.Controls.Add(_summary);
-            var layoutRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
+            var layoutRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, S(4)) };
             layoutRow.Controls.Add(_byDay);
             layoutRow.Controls.Add(_perLine);
             root.Controls.Add(layoutRow);
@@ -130,14 +159,15 @@ namespace FreeTimeFinder
             root.Controls.Add(_results);
             root.Controls.Add(_warnings);
 
-            var buttons = new TableLayoutPanel { ColumnCount = 3, Dock = DockStyle.Fill, AutoSize = true };
+            var buttons = Grid(3, root);
+            buttons.Margin = new Padding(0, S(8), 0, 0);
             buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
             buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+            Fit(_copy, H + S(4), S(6)); Fit(_email, H + S(4), S(6)); Fit(_clear, H + S(4), 0);
             buttons.Controls.Add(_copy, 0, 0);
             buttons.Controls.Add(_email, 1, 0);
             buttons.Controls.Add(_clear, 2, 0);
-            root.Controls.Add(buttons);
             _copy.Click += (s, e) => Copy();
             _email.Click += (s, e) => NewEmail();
             _clear.Click += (s, e) => ClearAll();
@@ -462,27 +492,51 @@ namespace FreeTimeFinder
             });
         }
 
-        private static Control Pair(string l1, Control c1, string l2, Control c2)
+        private int _rowHeight;
+
+        private static TableLayoutPanel Grid(int columns, TableLayoutPanel parent)
         {
-            var row = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
-            c1.Width = S(120); c2.Width = S(120);
-            row.Controls.Add(new Label { Text = l1, AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
-            row.Controls.Add(c1);
-            row.Controls.Add(new Label { Text = l2, AutoSize = true, Margin = new Padding(4, 6, 4, 0) });
-            row.Controls.Add(c2);
-            return row;
+            var g = new TableLayoutPanel { ColumnCount = columns, RowCount = 1, AutoSize = true, Dock = DockStyle.Fill, Margin = Padding.Empty };
+            if (parent != null) parent.Controls.Add(g);
+            return g;
+        }
+
+        /// <summary>Gives a control a fixed height and fills its grid cell's width.</summary>
+        private static void Fit(Control c, int height, int rightGap)
+        {
+            c.AutoSize = false;
+            c.Height = height;
+            c.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            c.Margin = new Padding(0, 0, rightGap, 0);
+        }
+
+        private static Label CellLabel(string text, int rightGap)
+        {
+            return new Label { Text = text, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, rightGap, 0) };
+        }
+
+        private void GridRow(TableLayoutPanel g, int row, string l1, Control c1, string l2, Control c2)
+        {
+            g.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            g.Controls.Add(CellLabel(l1, S(8)), 0, row);
+            c1.Anchor = AnchorStyles.Left | AnchorStyles.Right; c1.Margin = new Padding(0, S(3), S(8), S(3));
+            g.Controls.Add(c1, 1, row);
+            if (l2 == null) return;
+            g.Controls.Add(CellLabel(l2, S(8)), 2, row);
+            c2.Anchor = AnchorStyles.Left | AnchorStyles.Right; c2.Margin = new Padding(0, S(3), 0, S(3));
+            g.Controls.Add(c2, 3, row);
         }
 
         private LinkLabel Link(string text, Action onClick)
         {
-            var l = new LinkLabel { Text = text, AutoSize = true, Margin = new Padding(0, 2, 12, 0) };
+            var l = new LinkLabel { Text = text, AutoSize = true, Margin = new Padding(0, 0, S(14), 0) };
             l.LinkClicked += (s, e) => onClick();
             return l;
         }
 
         private Button PresetButton(string text, int minutes)
         {
-            var b = new Button { Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(S(38), S(26)) };
+            var b = new Button { Text = text };
             b.Click += (s, e) => _length.Value = minutes;
             return b;
         }
