@@ -1,0 +1,32 @@
+# Builds the add-in and packages FreeTimeFinder.zip (extract and run Install.cmd; no admin rights).
+$ErrorActionPreference = 'Stop'
+$root    = Split-Path $PSScriptRoot -Parent
+$proj    = Join-Path $root 'src\FreeTimeFinder\FreeTimeFinder.csproj'
+$release = Join-Path $root 'src\FreeTimeFinder\bin\Release'
+$stage   = Join-Path $PSScriptRoot 'stage'
+$out     = Join-Path $PSScriptRoot 'dist'
+$thumb   = '98C015835D8DF7AF7933D747999BAE0F7F7E7A9A'
+$msbuild = 'C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe'
+
+& $msbuild $proj -restore:false -p:Configuration=Release -v:minimal -nologo
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+
+Remove-Item $stage,$out -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $stage,$out | Out-Null
+Get-ChildItem $release -File | Where-Object { $_.Extension -in '.dll','.vsto','.manifest' } | Copy-Item -Destination $stage
+Copy-Item (Join-Path $PSScriptRoot 'Install.ps1'),(Join-Path $PSScriptRoot 'Uninstall.ps1') $stage
+Export-Certificate -Cert "Cert:\CurrentUser\My\$thumb" -FilePath (Join-Path $stage 'FreeTimeFinder.cer') | Out-Null
+
+Set-Content -Path (Join-Path $stage 'Install.cmd') -Encoding ASCII -Value @'
+@echo off
+rem Per-user install of Free Time Finder. No administrator rights needed.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1"
+'@
+Set-Content -Path (Join-Path $stage 'Uninstall.cmd') -Encoding ASCII -Value @'
+@echo off
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\FreeTimeFinder\Uninstall.ps1"
+'@
+Set-Content -Path (Join-Path $stage 'README.txt') -Encoding ASCII -Value "Free Time Finder for Outlook`r`n1. Close Outlook.`r`n2. Extract this whole zip to a folder (right-click > Extract All).`r`n3. Double-click Install.cmd. No administrator rights are needed.`r`n4. Open Outlook. Look for 'Find common free time' on the Home tab.`r`nTo remove it: Apps and features, or run Uninstall.cmd."
+$zip = Join-Path $out 'FreeTimeFinder.zip'
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
+Get-Item $zip

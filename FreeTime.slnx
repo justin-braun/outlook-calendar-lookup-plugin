@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FreeTime.Core/FreeTime.Core.csproj" />
+  </Folder>
+</Solution>

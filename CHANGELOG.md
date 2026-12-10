@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to Free Time Finder for Outlook are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-09
+
+> Entries for 1.0.0 and 1.1.0 were reconstructed from HANDOFF.md, not from commit history. Dates are approximate.
+
+### Added
+- "Whole free windows" selection for the by-day list (`SlotRanker.PickWindows`): the max-slots cap now counts whole windows, spread round-robin across days. One-per-line output still uses `SlotRanker.Pick`.
+- Detection of the current user by name and by SMTP address; they are skipped with a note instead of being looked up.
+- Installer check for the VSTO runtime that also looks for `VSTOInstaller.exe` and the GAC, and warns (Yes/No) instead of blocking.
+- Certificate added to the CurrentUser `TrustedPublisher` store during install.
+
+### Changed
+- Installer distributed as `FreeTimeFinder.zip` with `Install.cmd` instead of an IExpress self-extractor (flagged by Sophos).
+- VSTO trust (Inclusion) key now uses a plain GUID name.
+
+### Fixed
+- Add-in refused to load on a second machine with "administrator has listed ... as untrusted": the installer now runs `Unblock-File` on source and installed files to clear the Zone.Identifier ("from the internet") stream.
+- By-day list showed only a few windows on open calendars (capped by 30-minute slots rather than windows).
+
+## 1.0.0 - 2026-12-09 (not tagged)
+
+First working build; it predates the repository, so there is no `v1.0.0` tag.
+
+### Added
+- Classic Outlook (Windows) VSTO add-in (.NET Framework 4.8) with a "Find common free time" ribbon button on the Mail and Calendar Home tabs.
+- Task pane with people list, name resolution, Address Book picker, date range, meeting length (any multiple of 15 minutes, 30/60 presets), editable working hours (default 9-5 weekdays), and a tentative-as-busy toggle.
+- Free/busy read through the existing Outlook profile (`Recipient.FreeBusy`); no Entra app registration.
+- Results as by-day or one-per-line lists, copied as text and HTML, or into a new email.
+- `FreeTime.Core` library (netstandard2.0): free/busy parser, slot finder, ranker, text/HTML formatter, merging of touching slots. No Outlook dependency.
+- 23 xUnit tests for `FreeTime.Core`.
+- Per-user installer (no admin rights): `Install.ps1`, `Uninstall.ps1`, `Build-Installer.ps1`.
+
+[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/releases/tag/v1.1.0
