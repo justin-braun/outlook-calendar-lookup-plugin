@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- GitHub Actions CI: runs the `FreeTime.Core` tests on every push and pull request. ([#17](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/17))
+
 ## [1.4.0] - 2026-12-10
 ### Changed
 - Task pane layout rebuilt on one grid: every textbox, button and picker shares one height, settings rows line up, the bottom buttons keep a fixed height, and "You're included automatically" sits right under the name box.

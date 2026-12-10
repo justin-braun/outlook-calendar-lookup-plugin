@@ -1,5 +1,7 @@
 # Free Time Finder for Outlook
 
+[![CI](https://github.com/justin-braun/outlook-calendar-lookup-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/justin-braun/outlook-calendar-lookup-plugin/actions/workflows/ci.yml)
+
 Classic Outlook (Windows) add-in. Enter people from your org, pick dates and a meeting length, and it finds times when everyone is free and gives you a list to paste into an email. It reads free/busy through your existing Outlook profile, so it needs no app registration.
 
 ## Use
