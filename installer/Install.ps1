@@ -83,7 +83,7 @@ Set-ItemProperty $addinKey -Name Manifest     -Value "$vstoUri|vstolocal"
 # Apps and features entry (per user).
 New-Item -Path $uninstKey -Force | Out-Null
 Set-ItemProperty $uninstKey -Name DisplayName     -Value 'Free Time Finder for Outlook'
-Set-ItemProperty $uninstKey -Name DisplayVersion  -Value '1.2.1'
+Set-ItemProperty $uninstKey -Name DisplayVersion  -Value '1.3.0'
 Set-ItemProperty $uninstKey -Name Publisher       -Value 'Justin'
 Set-ItemProperty $uninstKey -Name InstallLocation -Value $target
 Set-ItemProperty $uninstKey -Name UninstallString -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $target 'Uninstall.ps1')`""

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
 ### Added
 - Per-user Inno Setup installer `FreeTimeFinder-Setup-<version>.exe` (no admin rights, no UAC). The zip installer is still built as a fallback. ([#23](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/23))
 
@@ -51,7 +53,8 @@ First working build; it predates the repository, so there is no `v1.0.0` tag.
 - 23 xUnit tests for `FreeTime.Core`.
 - Per-user installer (no admin rights): `Install.ps1`, `Uninstall.ps1`, `Build-Installer.ps1`.
 
-[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/releases/tag/v1.1.0
