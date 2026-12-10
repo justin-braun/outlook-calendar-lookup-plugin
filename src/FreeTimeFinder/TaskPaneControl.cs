@@ -143,6 +143,84 @@ namespace FreeTimeFinder
             root.Controls.Add(_version);
 
             Controls.Add(root);
+            ApplyTheme();
+        }
+
+        // Office UI theme: 0 Colorful, 3 Dark Gray, 4 Black, 5 White, 6 Use system setting.
+        private static bool IsDarkOfficeTheme()
+        {
+            try
+            {
+                foreach (var ver in new[] { "16.0", "15.0" })
+                {
+                    using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Office\" + ver + @"\Common"))
+                    {
+                        var theme = key?.GetValue("UI Theme");
+                        if (theme == null) continue;
+                        var t = Convert.ToInt32(theme);
+                        if (t == 3 || t == 4) return true;
+                        if (t != 6) return false;
+                        using (var p = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                            return p?.GetValue("AppsUseLightTheme") is int light && light == 0;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        // Match Outlook's task pane look: Segoe UI, Outlook surface colors, flat Office-style buttons.
+        private void ApplyTheme()
+        {
+            var dark = IsDarkOfficeTheme();
+            var back = dark ? Color.FromArgb(38, 38, 38) : Color.White;
+            var fore = dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(36, 36, 36);
+            var muted = dark ? Color.FromArgb(170, 170, 170) : Color.FromArgb(97, 97, 97);
+            var input = dark ? Color.FromArgb(56, 56, 56) : Color.White;
+            var border = dark ? Color.FromArgb(100, 100, 100) : Color.FromArgb(200, 200, 200);
+            var accent = Color.FromArgb(15, 108, 189);
+
+            BackColor = back;
+            ForeColor = fore;
+            Font = new Font("Segoe UI", 9f);
+
+            void Walk(Control parent)
+            {
+                foreach (Control c in parent.Controls)
+                {
+                    if (c is Button b)
+                    {
+                        b.FlatStyle = FlatStyle.Flat;
+                        b.FlatAppearance.BorderColor = border;
+                        b.UseVisualStyleBackColor = false;
+                        if (b == _find)
+                        {
+                            b.BackColor = accent; b.ForeColor = Color.White;
+                            b.FlatAppearance.BorderColor = accent;
+                        }
+                        else { b.BackColor = input; b.ForeColor = fore; }
+                    }
+                    else if (c is TextBox || c is ListBox || c is NumericUpDown || c is DateTimePicker)
+                    {
+                        c.BackColor = input; c.ForeColor = fore;
+                    }
+                    else if (c is LinkLabel ll)
+                    {
+                        ll.BackColor = back;
+                        ll.LinkColor = dark ? Color.FromArgb(117, 180, 240) : accent;
+                        ll.ActiveLinkColor = ll.LinkColor;
+                    }
+                    else
+                    {
+                        c.BackColor = back;
+                        c.ForeColor = c.ForeColor == SystemColors.GrayText ? muted : fore;
+                    }
+                    if (c.HasChildren) Walk(c);
+                }
+            }
+            Walk(this);
+            _summary.Font = new Font(Font, FontStyle.Bold);
+            _warnings.ForeColor = dark ? Color.FromArgb(255, 185, 80) : Color.FromArgb(133, 79, 11);
         }
 
         private void AddTyped()
