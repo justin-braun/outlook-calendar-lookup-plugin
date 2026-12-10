@@ -37,8 +37,7 @@
     <PathMap>$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), '..', '..'))=C:\src\outlook-calendar-lookup-plugin\</PathMap>
     <GenerateManifests>true</GenerateManifests>
     <SignManifests>true</SignManifests>
-    <ManifestKeyFile>FreeTimeFinder_Key.pfx</ManifestKeyFile>
-    <ManifestCertificateThumbprint>98C015835D8DF7AF7933D747999BAE0F7F7E7A9A</ManifestCertificateThumbprint>
+    <ManifestCertificateThumbprint>03096B1454AB199C8B7CAA9095E74894F845D9EB</ManifestCertificateThumbprint>
     <PublishUrl>publish\</PublishUrl>
     <InstallUrl />
     <TargetCulture>en</TargetCulture>
@@ -253,7 +252,6 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ClipboardHelper.cs" />
-    <None Include="FreeTimeFinder_Key.pfx" />
   </ItemGroup>
 
   <PropertyGroup>

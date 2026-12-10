@@ -31,4 +31,4 @@ Add a line under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Deprecat
    gh release create vX.Y.Z installer\dist\FreeTimeFinder.zip --title "X.Y.Z" --notes-file <notes.md>
    ```
 
-`FreeTimeFinder_Key.pfx` is git-ignored; keep it local.
+The signing certificate lives in the CurrentUser\My store (thumbprint in `FreeTimeFinder.csproj` and `Build-Installer.ps1`). Its password-protected backup is `C:\Keys\FreeTimeFinder_Key.pfx` (outside OneDrive, never commit it). To rotate: create a new code-signing cert, update both thumbprints, and rebuild.

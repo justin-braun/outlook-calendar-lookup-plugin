@@ -5,7 +5,7 @@ $proj    = Join-Path $root 'src\FreeTimeFinder\FreeTimeFinder.csproj'
 $release = Join-Path $root 'src\FreeTimeFinder\bin\Release'
 $stage   = Join-Path $PSScriptRoot 'stage'
 $out     = Join-Path $PSScriptRoot 'dist'
-$thumb   = '98C015835D8DF7AF7933D747999BAE0F7F7E7A9A'
+$thumb   = '03096B1454AB199C8B7CAA9095E74894F845D9EB'
 $msbuild = 'C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe'
 
 & $msbuild $proj -restore:false -p:Configuration=Release -v:minimal -nologo
