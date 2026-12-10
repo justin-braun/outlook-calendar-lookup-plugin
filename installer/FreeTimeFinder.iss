@@ -36,7 +36,6 @@ Source: "stage\FreeTimeFinder.vsto"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\Microsoft.Office.Tools.Common.v4.0.Utilities.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\Microsoft.Office.Tools.Outlook.v4.0.Utilities.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\FreeTimeFinder.cer"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Clear-Resiliency.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [InstallDelete]
 ; Leftovers from the PowerShell/zip installer.
@@ -57,7 +56,6 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\{#Addin
 
 [Run]
 Filename: "{sys}\certutil.exe"; Parameters: "-user -addstore -f TrustedPublisher ""{app}\FreeTimeFinder.cer"""; Flags: runhidden waituntilterminated; StatusMsg: "Trusting the add-in publisher for this user..."
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{tmp}\Clear-Resiliency.ps1"""; Flags: runhidden waituntilterminated
 
 [UninstallRun]
 Filename: "{sys}\certutil.exe"; Parameters: "-user -delstore TrustedPublisher ""FreeTimeFinder (self-signed)"""; Flags: runhidden; RunOnceId: "RemoveCert"
@@ -126,4 +124,34 @@ begin
       Result := False;
       Exit;
     end;
+end;
+
+// Forgets any earlier "disabled" or "crashing" decision Outlook saved for this add-in.
+// Done here rather than in a hidden PowerShell script, which endpoint protection flags.
+procedure ClearResiliency(Ver, List: String);
+var
+  Key: String;
+  Needle, Data: AnsiString;
+  Names: TArrayOfString;
+  I, J: Integer;
+begin
+  Key := 'Software\Microsoft\Office\' + Ver + '\Outlook\Resiliency\' + List;
+  if not RegGetValueNames(HKCU, Key, Names) then Exit;
+  Needle := '';
+  for J := 1 to Length('{#AddinName}') do
+    Needle := Needle + Copy('{#AddinName}', J, 1) + #0;
+  for I := 0 to GetArrayLength(Names) - 1 do
+    if RegQueryBinaryValue(HKCU, Key, Names[I], Data) and (Pos(Needle, Data) > 0) then
+      RegDeleteValue(HKCU, Key, Names[I]);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    ClearResiliency('16.0', 'DisabledItems');
+    ClearResiliency('16.0', 'CrashingAddinList');
+    ClearResiliency('15.0', 'DisabledItems');
+    ClearResiliency('15.0', 'CrashingAddinList');
+  end;
 end;

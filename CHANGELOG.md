@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-10
+
+### Fixed
+- Installer no longer launches a hidden PowerShell script (Sophos "Lockdown" blocked it as malicious behavior); clearing Outlook's disabled-add-in record is now done inside setup.
+
 ### Removed
 - The zip + PowerShell installer (`FreeTimeFinder.zip`, `Install.cmd`, `Install.ps1`, `Uninstall.ps1`). The Inno Setup exe is now the only installer.
 
@@ -56,7 +61,8 @@ First working build; it predates the repository, so there is no `v1.0.0` tag.
 - 23 xUnit tests for `FreeTime.Core`.
 - Per-user installer (no admin rights): `Install.ps1`, `Uninstall.ps1`, `Build-Installer.ps1`.
 
-[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/justin-braun/outlook-calendar-lookup-plugin/compare/v1.1.0...v1.2.0
