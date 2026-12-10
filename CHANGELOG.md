@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Per-user Inno Setup installer `FreeTimeFinder-Setup-<version>.exe` (no admin rights, no UAC). The zip installer is still built as a fallback. ([#23](https://github.com/justin-braun/outlook-calendar-lookup-plugin/issues/23))
+
 ## [1.2.1] - 2026-12-10
 
 ### Security

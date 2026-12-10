@@ -28,7 +28,7 @@ Add a line under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Deprecat
    ```
 6. Publish the GitHub release with the changelog section as notes and the zip attached:
    ```powershell
-   gh release create vX.Y.Z installer\dist\FreeTimeFinder.zip --title "X.Y.Z" --notes-file <notes.md>
+   gh release create vX.Y.Z installer\dist\FreeTimeFinder-Setup-X.Y.Z.exe installer\dist\FreeTimeFinder.zip --title "X.Y.Z" --notes-file <notes.md>
    ```
 
 The signing certificate lives in the CurrentUser\My store (thumbprint in `FreeTimeFinder.csproj` and `Build-Installer.ps1`). Its password-protected backup is `C:\Keys\FreeTimeFinder_Key.pfx` (outside OneDrive, never commit it). To rotate: create a new code-signing cert, update both thumbprints, and rebuild.

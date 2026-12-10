@@ -27,6 +27,17 @@ Set-Content -Path (Join-Path $stage 'Uninstall.cmd') -Encoding ASCII -Value @'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\FreeTimeFinder\Uninstall.ps1"
 '@
 Set-Content -Path (Join-Path $stage 'README.txt') -Encoding ASCII -Value "Free Time Finder for Outlook`r`n1. Close Outlook.`r`n2. Extract this whole zip to a folder (right-click > Extract All).`r`n3. Double-click Install.cmd. No administrator rights are needed.`r`n4. Open Outlook. Look for 'Find common free time' on the Home tab.`r`nTo remove it: Apps and features, or run Uninstall.cmd."
+# Setup.exe (Inno Setup, per-user, no admin). The VSTO trust entry needs the cert's public key as XML.
+$ver = ([xml](Get-Content $proj)).Project.PropertyGroup.ApplicationVersion | Where-Object { $_ } | Select-Object -First 1
+$ver = ($ver -split '\.')[0..2] -join '.'
+$cer = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (Join-Path $stage 'FreeTimeFinder.cer')
+Set-Content -Path (Join-Path $stage 'trust.iss') -Encoding ASCII -Value ('#define PublicKeyXml "' + $cer.PublicKey.Key.ToXmlString($false) + '"')
+$iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe","${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($iscc) {
+    & $iscc "/DAppVersion=$ver" /Qp (Join-Path $PSScriptRoot 'FreeTimeFinder.iss')
+    if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compile failed.' }
+} else { Write-Warning 'Inno Setup not found; skipping Setup.exe.' }
+
 $zip = Join-Path $out 'FreeTimeFinder.zip'
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -Force
 Get-Item $zip
